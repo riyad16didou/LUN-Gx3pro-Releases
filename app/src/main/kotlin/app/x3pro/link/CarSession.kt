@@ -14,6 +14,7 @@ import app.x3pro.video.CarHomePresentation
 import app.x3pro.video.DRAMA_LIVE_URL
 import app.x3pro.video.YOUTUBE_MUSIC_URL
 import app.x3pro.video.YOUTUBE_URL
+import app.x3pro.video.GOOGLE_MAPS_URL
 import app.x3pro.video.CarVideoEncoder
 import app.x3pro.video.VideoEncoder
 import app.x3pro.video.WeatherProvider
@@ -49,6 +50,8 @@ class CarSession(
     private val features = CarFeatures(context)
     private val display = CarDisplay(context, buildList {
         add(CarHomePresentation.Tile(ui.getString(R.string.car_tile_phone_screen), R.drawable.ic_tile_phone_screen, "tile_mirror") { openMirror() })
+        // Use existing WebCarPresentation to open Google Maps.
+        add(CarHomePresentation.Tile("Google Maps", R.drawable.ic_tile_guide, "tile_maps") { openMaps() })
         add(CarHomePresentation.Tile("YouTube", R.drawable.ic_tile_youtube, "tile_youtube") { openYouTube() })
         add(CarHomePresentation.Tile("YouTube Music", R.drawable.ic_tile_youtube_music, "tile_youtube_music") { openYouTubeMusic() })
         add(CarHomePresentation.Tile(ui.getString(R.string.car_tile_drama_live), R.drawable.ic_tile_drama_live, "tile_drama_live") { openDramaLive() })
@@ -62,6 +65,7 @@ class CarSession(
         add(CarHomePresentation.Tile(ui.getString(R.string.car_tile_settings), R.drawable.ic_tile_settings, "tile_settings") { openSettings() })
     }, onBack = { phone.back() }, onExit = ::exitToHome)
 
+    private fun openMaps() { display.showWeb(GOOGLE_MAPS_URL); setVideoMode(false) }
     private fun exitToHome(): Unit { display.showHome(); setVideoMode(false) }
 
     // Adaptive bitrate for full-motion content (YouTube). The static home
