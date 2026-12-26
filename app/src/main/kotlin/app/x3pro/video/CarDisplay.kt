@@ -73,7 +73,7 @@ class CarDisplay(
     }
 
     private val backgroundListener: () -> Unit = {
-        main.post { if (mode == Mode.HOME && presentation is CarHomePresentation) showCurrent() }
+        main.post { if (mode == Mode.HOME) showCurrent() }
     }
 
     init {
@@ -97,12 +97,18 @@ class CarDisplay(
 
     fun setStatus(text: String) = main.post {
         status = text
-        (presentation as? CarHomePresentation)?.setStatus(text)
+        when (val p = presentation) {
+            is CarHomePresentation -> p.setStatus(text)
+            is AuroraCarHomePresentation -> p.setStatus(text)
+        }
     }
 
     fun setWeather(w: WeatherProvider.Weather) = main.post {
         weather = w
-        (presentation as? CarHomePresentation)?.setWeather(w)
+        when (val p = presentation) {
+            is CarHomePresentation -> p.setWeather(w)
+            is AuroraCarHomePresentation -> p.setWeather(w)
+        }
     }
 
     fun hasProjection() = projection != null
@@ -249,13 +255,23 @@ class CarDisplay(
                     // one mechanism actually proven to affect the car
                     // screen -- dismisses and rebuilds this presentation,
                     // which also recovers it if it's ever stuck.
-                    CarHomePresentation(context, display, tiles, onHome = ::showHome).also {
-                        it.show()
-                        it.setStatus(status)
-                        it.setWeather(weather)
+                    val auroraEnabled = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                        .getBoolean("aurora_home_enabled", true)
+                    if (auroraEnabled) {
+                        AuroraCarHomePresentation(context, display, tiles, onHome = ::showHome).also {
+                            it.show()
+                            it.setStatus(status)
+                            it.setWeather(weather)
+                        }
+                    } else {
+                        CarHomePresentation(context, display, tiles, onHome = ::showHome).also {
+                            it.show()
+                            it.setStatus(status)
+                            it.setWeather(weather)
+                        }
                     }
                 }
-            }.also { if (it !is CarHomePresentation) it.show() }
+            }.also { if (it !is CarHomePresentation && it !is AuroraCarHomePresentation) it.show() }
         } catch (e: WindowManager.InvalidDisplayException) {
             Log.e(TAG, "presentation failed", e)
             null
