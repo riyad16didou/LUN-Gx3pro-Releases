@@ -27,6 +27,15 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
+    <!-- Experimental Aurora dashboard (classic screen remains available). -->
+    <PreferenceCategory android:title="Aurora Drive">
+        <SwitchPreferenceCompat
+            android:key="aurora_home_enabled"
+            android:title="Use Aurora Drive car dashboard"
+            android:summary="Switch to the original car home screen if needed. Press Home to refresh."
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/set_cat_appearance">
         <EditTextPreference
             android:key="car_header_title"
